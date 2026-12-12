@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+gift-remotion/dist/
+
+# 私人礼物内容：信件正文与真实照片只留在本地，不进仓库
+gift-remotion/gift.json
+gift-remotion/assets/
+
+# 工作区里的成品 HTML 与调试截图（仓库内只保留 docs/ 与 assets/readme/ 下的图）
+/*.html
+/*.png
+
+# 遗留文件（逻辑已内联进 host.html）
+gift-remotion/ornaments.js
+
+# 本地环境
+.workbuddy/
+.DS_Store
+Thumbs.db
+*.log
