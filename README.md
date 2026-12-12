@@ -62,7 +62,7 @@
 ### 4.2 安装
 
 ```bash
-git clone https://github.com/XHxh007/christmas-gift.git
+git clone https://github.com/meowmeow-lab/christmas-gift.git
 cd christmas-gift/gift-remotion
 npm install
 ```
@@ -218,7 +218,7 @@ node tools/cdp-letter2.mjs                  # 验证礼物流程六个阶段
 
 ## 10. License
 
-[MIT](./LICENSE) © 2026 XHxh007
+[MIT](./LICENSE) © 2026 meowmeow-lab
 
 第三方组件：
 
