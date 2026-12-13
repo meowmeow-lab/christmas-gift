@@ -115,7 +115,7 @@ export const FilmStrip: React.FC<FilmProps> = ({src, index}) => {
         {/* 片边码：左厂标，右帧号 */}
         <g fill={AMBER} fontFamily="ui-monospace,Menlo,Consolas,monospace" fontSize={10.5} fontWeight={600} letterSpacing="0.08em" opacity={0.92}>
           <text transform={`translate(${BODY.x + HOLE.out + HOLE.w + 15}, ${BODY.y + BODY.h - 22}) rotate(-90)`}>
-            35mm · ISO 400 · SAFETY FILM
+            35mm · DEC 25 · WINTER MEMORY
           </text>
           <text transform={`translate(${BODY.x + BODY.w - HOLE.out - HOLE.w - 8}, ${BODY.y + 26}) rotate(-90)`}>
             {frameNo}

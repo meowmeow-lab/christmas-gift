@@ -68,8 +68,29 @@ for (const [id, file] of Object.entries(mpFiles)) {
   html = html.replace(re, (_, a, b) => a + b64 + b);
 }
 
+/* 内联 BGM（从对应素材目录读取 bgm.mp3 / bgm2.mp3；演示版 --demo 不包含私人音频），单文件离线可用 */
+const inlineAssets = [
+  { id: 'gift-bgm', file: path.join(here, assetDir, 'bgm.mp3'), label: 'BGM 1' },
+  { id: 'gift-bgm2', file: path.join(here, assetDir, 'bgm2.mp3'), label: 'BGM 2' },
+];
+let extraBytes = 0;
+for (const item of inlineAssets) {
+  const re = new RegExp(`(<script type="text/plain" id="${item.id}">)[\\s\\S]*?(<\\/script>)`);
+  if (!re.test(html)) throw new Error(`宿主 HTML 里找不到 #${item.id} 占位`);
+  let b64 = '';
+  for (const cand of [item.file, item.fallback].filter(Boolean)) {
+    try {
+      const buf = await readFile(cand);
+      extraBytes += buf.length;
+      b64 = buf.toString('base64');
+      break;
+    } catch {}
+  }
+  html = html.replace(re, (_, a, b) => a + b64 + b);
+}
+
 await mkdir(path.dirname(out), {recursive: true});
 await writeFile(out, html, 'utf8');
 console.log(
-  `内容 ${giftPath} + ${assetDir}（${files.length} 张照片） · bundle ${(js.length / 1024).toFixed(0)} KB · 手势模型 ${(mpBytes / 1048576).toFixed(1)} MB → ${path.relative(here, out)} ${(html.length / 1048576).toFixed(1)} MB`
+  `内容 ${giftPath} + ${assetDir}（${files.length} 张照片） · bundle ${(js.length / 1024).toFixed(0)} KB · 音频+材质 ${(extraBytes / 1048576).toFixed(1)} MB · 手势模型 ${(mpBytes / 1048576).toFixed(1)} MB → ${path.relative(here, out)} ${(html.length / 1048576).toFixed(1)} MB`
 );

@@ -39,27 +39,37 @@ function EnvelopePlayer({
     let last = -1;
     let stalls = 0;
     let waiting = 0;
+    let hasAdvanced = false;
     let timer = 0;
+    let boundPlayer: PlayerRef | null = null;
     const finish = () => {
       if (ended.current) return;
       ended.current = true;
+      boundPlayer?.pause();
+      boundPlayer?.seekTo(m.duration - 1);
       onEnded?.();
     };
+    const onPlayerEnded = () => finish();
     const tick = () => {
+      if (ended.current) return;
       const p = ref.current;
       if (!p) {
-        if (++waiting > 40) return;                    // 等了 10 秒还没有 handle，放弃
+        if (++waiting > 40) return;
         timer = setTimeout(tick, 250);
         return;
       }
+      if (boundPlayer !== p) {
+        boundPlayer = p;
+        p.addEventListener('ended', onPlayerEnded);
+      }
       const f = p.getCurrentFrame();
-      if (f >= m.duration - 2) { finish(); return; }      // 播完了：只通知一次，之后这个定时器就结束
-      if (f === 0 && tries < 2) {
+      if (f > 2) hasAdvanced = true;
+      if (f >= m.duration - 2) { finish(); return; }
+      if (!hasAdvanced && f === 0 && tries < 2) {
         tries++;
         p.play();
       } else if (f === last) {
         if (++stalls >= 3) {
-          p.seekTo(m.duration - 1);
           finish();
           return;
         }
@@ -67,10 +77,13 @@ function EnvelopePlayer({
         last = f;
         stalls = 0;
       }
-      timer = setTimeout(tick, 500);
+      timer = setTimeout(tick, 450);
     };
-    timer = setTimeout(tick, 450);
-    return () => clearTimeout(timer);
+    timer = setTimeout(tick, 350);
+    return () => {
+      clearTimeout(timer);
+      boundPlayer?.removeEventListener('ended', onPlayerEnded);
+    };
   }, [shouldPlay, m.duration, ref, onEnded]);
 
   return (
@@ -86,6 +99,8 @@ function EnvelopePlayer({
       autoPlay={shouldPlay}
       muted
       loop={false}
+      moveToBeginningWhenEnded={false}
+      acknowledgeRemotionLicense
       controls={false}
       clickToPlay={false}
       doubleClickToFullscreen={false}
@@ -177,6 +192,8 @@ function FilmPlayer({src, index, frame}: {src: string; index: number; frame?: nu
       autoPlay={frame === undefined}
       muted
       loop={false}
+      moveToBeginningWhenEnded={false}
+      acknowledgeRemotionLicense
       controls={false}
       clickToPlay={false}
       doubleClickToFullscreen={false}

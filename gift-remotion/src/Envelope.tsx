@@ -289,16 +289,54 @@ export const EnvelopeComp: React.FC<EnvelopeProps> = ({to, body, from, hasPhotos
             opacity: paperVisible ? 1 : 0,
           }}
         >
-          {/* 内框线 */}
+          {/* 内框线 + 四角圣诞金箔装饰角花 */}
           <div
             style={{
               position: 'absolute',
               inset: 13,
               borderRadius: 7,
-              border: '1px solid rgba(185,151,105,.34)',
+              border: '1px solid rgba(185,151,105,.38)',
               pointerEvents: 'none',
             }}
           />
+          <svg
+            width={paperW}
+            height={paperH}
+            style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.55 * kSettle}}
+          >
+            {/* 左上与右下金色雪花星芒角饰 */}
+            <g stroke="#b88d52" strokeWidth={1.1} fill="none" strokeLinecap="round">
+              <path d="M24 38 L24 24 L38 24" />
+              <circle cx={29} cy={29} r={2} fill="#c69a5c" stroke="none" />
+              <path d={`M${paperW - 24} ${paperH - 38} L${paperW - 24} ${paperH - 24} L${paperW - 38} ${paperH - 24}`} />
+              <circle cx={paperW - 29} cy={paperH - 29} r={2} fill="#c69a5c" stroke="none" />
+              <path d={`M24 ${paperH - 38} L24 ${paperH - 24} L38 ${paperH - 24}`} />
+            </g>
+          </svg>
+          {/* 漂浮暖金微尘 */}
+          {Array.from({length: 8}, (_, i) => {
+            const mx = 14 + random(`mx${i}`) * 76;
+            const my = 10 + random(`my${i}`) * 80;
+            const drift = Math.sin(frame / 18 + i * 1.7) * 5;
+            const op = (0.22 + 0.32 * (0.5 + 0.5 * Math.sin(frame / 14 + i * 2.3))) * kSettle;
+            return (
+              <div
+                key={i}
+                style={{
+                  position: 'absolute',
+                  left: `${mx}%`,
+                  top: `${my}%`,
+                  width: 5,
+                  height: 5,
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, #fff8dc 0%, #e5b762 55%, rgba(229,183,98,0) 100%)',
+                  opacity: op,
+                  transform: `translateY(${drift}px)`,
+                  pointerEvents: 'none',
+                }}
+              />
+            );
+          })}
           {/* 纸纹 */}
           <div
             style={{
@@ -335,24 +373,26 @@ export const EnvelopeComp: React.FC<EnvelopeProps> = ({to, body, from, hasPhotos
           >
             ×
           </button>
-          {/* 小印章 */}
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              marginBottom: base * 0.9,
-              background: 'radial-gradient(circle at 32% 29%,#a35a5f,#6b3339 74%)',
-              color: '#f3dac6',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: 17,
-              boxShadow: 'inset 0 0 0 2px rgba(243,200,168,.3), 0 2px 6px rgba(0,0,0,.18)',
-              opacity: lineIn(-1),
-              transform: `translateY(${(1 - lineIn(-1)) * 10}px)`,
-            }}
-          >
-            ✦
+          {/* 小印章 + 节日眉标 */}
+          <div style={{display: 'flex', alignItems: 'center', gap: 12, marginBottom: base * 0.85, opacity: lineIn(-1), transform: `translateY(${(1 - lineIn(-1)) * 10}px)`}}>
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                background: 'radial-gradient(circle at 32% 29%,#b45e64,#6b3339 74%)',
+                color: '#f7e0c2',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 17,
+                boxShadow: 'inset 0 0 0 2px rgba(243,200,168,.35), 0 3px 10px rgba(107,51,57,.28)',
+              }}
+            >
+              ✦
+            </div>
+            <span style={{fontSize: Math.max(10, base * 0.44), letterSpacing: '0.26em', color: '#9a7554', fontFamily: 'system-ui, sans-serif', textTransform: 'uppercase'}}>
+              Merry Christmas · Winter Letter
+            </span>
           </div>
           <h2
             style={{
